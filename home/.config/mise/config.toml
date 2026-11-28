@@ -1,0 +1,24 @@
+# Dev tools, installed and upgraded by mise. Languages pin a major version so
+# behaviour stays predictable; small CLIs follow the latest release.
+# Upgrade deliberately with `mise upgrade`. Add a tool with one line here.
+[settings]
+# Let projects pin versions in .ruby-version and package.json devEngines (MA does both)
+idiomatic_version_file_enable_tools = ["ruby", "node", "pnpm"]
+
+[tools]
+ruby = "3.4"
+node = "24"
+go = "1"
+uv = "latest"
+neovim = "0.11"
+fzf = "latest"
+lazygit = "latest"
+eza = "latest"
+delta = "latest"
+yq = "latest"
+starship = "latest"
+aws-cli = "latest"
+terraform = "latest"
+kubectl = "latest"
+helm = "latest"
+k9s = "latest"

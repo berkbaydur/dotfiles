@@ -1,0 +1,38 @@
+[commit]
+  gpgsign = false
+[include]
+  # Per-machine identity (name, email), written by bootstrap.sh
+  path = ~/.gitconfig.user
+[delta]
+  navigate = true
+[push]
+  default = simple
+  autoSetupRemote = true
+[apply]
+  whitespace = nowarn
+[core]
+  excludesfile = ~/.gitignore_global
+  ignorecase = false
+  pager = delta
+[interactive]
+  diffFilter = delta --color-only
+[color]
+  diff = auto
+  status = auto
+  branch = auto
+  ui = true
+[alias]
+  lg = log --graph --pretty=format:\"%Cred%h%Creset - %s %Cgreen(%cD) %C(bold blue)<%an>%Creset %C(yellow)%d%Creset\" --abbrev-commit
+  st = status -s
+  sw = show --stat --oneline
+  rp = remote prune origin
+  br = branch -a
+  cm = commit
+  co = checkout
+  cob = checkout -b
+  aa = add -A
+  bdiff = diff $(git merge-base master HEAD)
+[merge]
+  conflictstyle = diff3
+[diff]
+  colorMoved = default
