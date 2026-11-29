@@ -77,6 +77,8 @@ find . -type f | while read -r file; do
   ln -sfn "$DOTFILES/home/${file#./}" "$target"
 done
 cd "$DOTFILES"
+# ControlPath in ~/.ssh/config points here; ssh fails if it is missing
+mkdir -p -m 700 "$HOME/.ssh/control"
 batcat cache --build >/dev/null
 
 step "Dev tools (mise)"

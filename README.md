@@ -3,11 +3,26 @@
 Sets up a Debian or Ubuntu server as a dev box in one command, and keeps it
 current with the same command.
 
-## Set up a new server
+## Set up a new server from your laptop
+
+Needs root SSH access to the server and your GitHub key in `ssh-agent`.
 
 ```sh
-sudo apt-get install -y git
-git clone https://github.com/berkbaydur/dotfiles.git ~/dotfiles   # private: sign in with a token, or copy it over with rsync
+./provision.sh root@1.2.3.4
+```
+
+This creates user `berk` with passwordless sudo and your public key, clones
+this repo with your laptop's key forwarded (nothing is stored on the server),
+and runs `bootstrap.sh` with your laptop's git name and email. Extra flags such
+as `--tailscale` are passed on. Finally it gives the server its own GitHub SSH
+key: on the first run it shows a sign-in code to approve at
+github.com/login/device, then registers the key under the server's hostname.
+Re-running it updates the repo and re-runs the bootstrap.
+
+## Or on the server itself
+
+```sh
+git clone git@github.com:berkbaydur/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 GIT_NAME="Your Name" GIT_EMAIL="you@example.com" ./bootstrap.sh
 ```
