@@ -32,9 +32,10 @@ Log out and back in afterwards so zsh and docker group membership take effect.
 Options:
 
 - `--tailscale` installs Tailscale. Finish with `sudo tailscale up --ssh`.
-- `--harden` turns off SSH passwords and root login and enables a firewall
-  allowing only SSH and mosh. Use it only on boxes you own; it refuses to run
-  if `~/.ssh/authorized_keys` is empty.
+- `--harden` locks the box down: SSH keys only (root included), a firewall
+  allowing only SSH and mosh, fail2ban for repeated login failures, a few
+  kernel network settings, and an automatic 04:00 reboot when a security update
+  needs one. It refuses to run if `~/.ssh/authorized_keys` is empty.
 
 ## Keep it up to date
 

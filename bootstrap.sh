@@ -52,8 +52,13 @@ step "Automatic security updates"
 echo unattended-upgrades unattended-upgrades/enable_auto_updates boolean true | sudo debconf-set-selections
 sudo dpkg-reconfigure -f noninteractive unattended-upgrades
 
-step "Docker without sudo"
+step "Docker without sudo, ports on localhost only"
 sudo usermod -aG docker "$USER"
+# Docker's own iptables rules bypass ufw, so a published port would be public
+if [[ ! -f /etc/docker/daemon.json ]]; then
+  echo '{ "ip": "127.0.0.1" }' | sudo tee /etc/docker/daemon.json >/dev/null
+  sudo systemctl restart docker || true
+fi
 
 mkdir -p "$HOME/.local/bin"
 # Debian ships these under different names
@@ -109,13 +114,40 @@ if $HARDEN; then
   if [[ ! -s "$HOME/.ssh/authorized_keys" ]]; then
     echo "  skipped: no keys in ~/.ssh/authorized_keys, disabling passwords would lock you out" >&2
   else
-    printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n' \
+    printf '%s\n' \
+      'PasswordAuthentication no' \
+      'KbdInteractiveAuthentication no' \
+      'PermitRootLogin prohibit-password' \
+      'X11Forwarding no' \
+      'LoginGraceTime 30' \
       | sudo tee /etc/ssh/sshd_config.d/10-dotfiles.conf >/dev/null
+    sudo sshd -t
     sudo systemctl reload ssh
-    sudo apt-get install -y -qq ufw
+
+    sudo apt-get install -y -qq ufw fail2ban
     sudo ufw allow OpenSSH
     sudo ufw allow 60000:61000/udp comment mosh
     sudo ufw --force enable
+
+    printf '%s\n' '[sshd]' 'enabled = true' 'backend = systemd' 'maxretry = 5' 'bantime = 1h' \
+      | sudo tee /etc/fail2ban/jail.d/10-dotfiles.local >/dev/null
+    sudo systemctl enable -q --now fail2ban
+    sudo systemctl restart fail2ban
+
+    printf '%s\n' \
+      'net.ipv4.conf.all.send_redirects = 0' \
+      'net.ipv4.conf.default.send_redirects = 0' \
+      'net.ipv4.conf.all.accept_redirects = 0' \
+      'net.ipv6.conf.all.accept_redirects = 0' \
+      | sudo tee /etc/sysctl.d/90-dotfiles.conf >/dev/null
+    sudo sysctl -q --system
+
+    # Reboot at 04:00 only when an installed security update needs it (e.g. a new kernel)
+    printf '%s\n' \
+      'Unattended-Upgrade::Automatic-Reboot "true";' \
+      'Unattended-Upgrade::Automatic-Reboot-WithUsers "true";' \
+      'Unattended-Upgrade::Automatic-Reboot-Time "04:00";' \
+      | sudo tee /etc/apt/apt.conf.d/52dotfiles-reboot >/dev/null
   fi
 fi
 
