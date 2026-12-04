@@ -1,0 +1,7 @@
+# Rex shells start on the server without SSH, so show user and host every time
+[username]
+show_always = true
+
+[hostname]
+ssh_only = false
+format = "[🌐 $hostname]($style) in "

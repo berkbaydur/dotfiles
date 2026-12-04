@@ -39,12 +39,16 @@ add_apt_repo docker "https://download.docker.com/linux/$ID/gpg" "https://downloa
 add_apt_repo github-cli "https://cli.github.com/packages/githubcli-archive-keyring.gpg" "https://cli.github.com/packages stable main"
 add_apt_repo 1password "https://downloads.1password.com/linux/keys/1password.asc" "https://downloads.1password.com/linux/debian/$ARCH stable main"
 add_apt_repo mise "https://mise.jdx.dev/gpg-key.pub" "https://mise.jdx.dev/deb stable main"
+add_apt_repo rex "https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg" "https://pkgs.superlogical.com/rex/apt stable main"
+# Debian ships an unrelated Perl tool also called rex; only take rex from Superlogical's repo
+printf '%s\n' 'Package: rex' 'Pin: origin pkgs.superlogical.com' 'Pin-Priority: 1001' '' \
+  'Package: rex' 'Pin: release *' 'Pin-Priority: -1' | sudo tee /etc/apt/preferences.d/rex >/dev/null
 sudo apt-get update -qq
 sudo apt-get install -y -qq \
   build-essential git unzip zsh tmux mosh htop btop jq ripgrep fd-find bat direnv zoxide \
   unattended-upgrades \
   docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
-  gh 1password-cli mise \
+  gh 1password-cli mise rex \
   libssl-dev libyaml-dev zlib1g-dev libreadline-dev libffi-dev libgmp-dev
 sudo apt-get upgrade -y -qq
 
@@ -91,7 +95,12 @@ mise install -y
 mise upgrade -y
 
 step "Claude Code"
-command -v claude &>/dev/null || curl -fsSL https://claude.ai/install.sh | bash
+[[ -x "$HOME/.local/bin/claude" ]] || curl -fsSL https://claude.ai/install.sh | bash
+
+step "Rex server (reached over SSH, no extra ports)"
+# Without linger, logging out ends the user's systemd services and every Rex session
+sudo loginctl enable-linger "$USER"
+rex server install
 
 step "Git identity"
 if [[ -f "$HOME/.gitconfig.user" ]]; then
@@ -101,12 +110,6 @@ elif [[ -n "${GIT_NAME:-}" && -n "${GIT_EMAIL:-}" ]]; then
   echo "  wrote ~/.gitconfig.user"
 else
   echo "  skipped: re-run with GIT_NAME=... GIT_EMAIL=... to set it"
-fi
-
-if $TAILSCALE; then
-  step "Tailscale"
-  command -v tailscale &>/dev/null || curl -fsSL https://tailscale.com/install.sh | sh
-  tailscale status &>/dev/null || echo "  run: sudo tailscale up --ssh"
 fi
 
 if $HARDEN; then
@@ -149,6 +152,40 @@ if $HARDEN; then
       'Unattended-Upgrade::Automatic-Reboot-Time "04:00";' \
       | sudo tee /etc/apt/apt.conf.d/52dotfiles-reboot >/dev/null
   fi
+fi
+
+if $TAILSCALE; then
+  step "Tailscale"
+  command -v tailscale &>/dev/null || curl -fsSL https://tailscale.com/install.sh | sh
+  if ! tailscale status &>/dev/null; then
+    echo "  Open the link below to add this server to your tailnet:"
+    sudo tailscale up
+  fi
+  # Traffic from your own devices over Tailscale may reach any port; the internet still may not
+  if sudo ufw status | grep -q "Status: active"; then
+    sudo ufw allow in on tailscale0 comment tailscale
+  fi
+  echo "  tailnet address: $(tailscale ip -4) ($(hostname))"
+
+  step "Rex on the tailnet (for pairing phones)"
+  dropin="$HOME/.config/systemd/user/rex.service.d/tailscale.conf"
+  want="$(printf '%s\n' '[Service]' 'ExecStart=' \
+    "ExecStart=/usr/bin/rex server run --log-format text --tailscale --tailscale-hostname $(hostname)-rex")"
+  if [[ "$(cat "$dropin" 2>/dev/null)" != "$want" ]]; then
+    mkdir -p "$(dirname "$dropin")"
+    echo "$want" > "$dropin"
+    systemctl --user daemon-reload
+    # Restarting ends open Rex sessions, so only do it when the setting changed
+    systemctl --user restart rex.service
+  fi
+  # Tailscale takes a few seconds to produce the sign-in link
+  for _ in $(seq 1 10); do
+    status="$(rex server tailscale login 2>&1 || true)"
+    grep -qE "https://login|running" <<<"$status" && break
+    sleep 3
+  done
+  echo "$status"
+  echo "  When signed in, pair a phone with: rex server tailscale pair"
 fi
 
 step "Done. Log out and back in to start zsh and use docker without sudo."

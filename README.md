@@ -31,7 +31,8 @@ Log out and back in afterwards so zsh and docker group membership take effect.
 
 Options:
 
-- `--tailscale` installs Tailscale. Finish with `sudo tailscale up --ssh`.
+- `--tailscale` installs Tailscale and, on the first run, prints a link to add
+  the server to your tailnet. Your own devices can then reach any port on it.
 - `--harden` locks the box down: SSH keys only (root included), a firewall
   allowing only SSH and mosh, fail2ban for repeated login failures, a few
   kernel network settings, and an automatic 04:00 reboot when a security update
