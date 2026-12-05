@@ -60,4 +60,5 @@ A real file already at a target path is moved to `<name>.bak` before linking.
 ## Per-machine settings (never in the repo)
 
 - `~/.gitconfig.user`: git name and email, written on the first run from `GIT_NAME` and `GIT_EMAIL`
+- `~/.s3cfg` and `~/.aws/credentials`: storage keys for `s3cmd` and `aws`
 - `~/.zshrc.local`: anything else only this machine needs
