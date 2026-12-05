@@ -48,7 +48,7 @@ sudo apt-get install -y -qq \
   build-essential git unzip zsh tmux mosh htop btop jq ripgrep fd-find bat direnv zoxide \
   unattended-upgrades \
   docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
-  gh 1password-cli mise rex \
+  gh 1password-cli mise rex s3cmd \
   libssl-dev libyaml-dev zlib1g-dev libreadline-dev libffi-dev libgmp-dev
 sudo apt-get upgrade -y -qq
 
