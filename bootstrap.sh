@@ -178,6 +178,8 @@ if $TAILSCALE; then
     # Restarting ends open Rex sessions, so only do it when the setting changed
     systemctl --user restart rex.service
   fi
+  # By default Rex starts on first use; a phone can only reach it if it starts at boot
+  systemctl --user enable -q rex.service
   # Tailscale takes a few seconds to produce the sign-in link
   for _ in $(seq 1 10); do
     status="$(rex server tailscale login 2>&1 || true)"
