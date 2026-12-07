@@ -52,6 +52,13 @@ sudo apt-get install -y -qq \
   libssl-dev libyaml-dev zlib1g-dev libreadline-dev libffi-dev libgmp-dev
 sudo apt-get upgrade -y -qq
 
+# Chrome for headless browser testing. Its package adds Google's apt repo, which keeps it current
+if [[ "$ARCH" == amd64 ]] && ! command -v google-chrome >/dev/null; then
+  curl -fsSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o /tmp/google-chrome.deb
+  sudo apt-get install -y -qq /tmp/google-chrome.deb
+  rm -f /tmp/google-chrome.deb
+fi
+
 step "Automatic security updates"
 echo unattended-upgrades unattended-upgrades/enable_auto_updates boolean true | sudo debconf-set-selections
 sudo dpkg-reconfigure -f noninteractive unattended-upgrades
