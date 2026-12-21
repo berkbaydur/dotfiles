@@ -44,6 +44,11 @@ add_apt_repo rex "https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg
 printf '%s\n' 'Package: rex' 'Pin: origin pkgs.superlogical.com' 'Pin-Priority: 1001' '' \
   'Package: rex' 'Pin: release *' 'Pin-Priority: -1' | sudo tee /etc/apt/preferences.d/rex >/dev/null
 sudo apt-get update -qq
+# Distro Docker packages clash with Docker's own (e.g. docker-compose-v2 vs docker-compose-plugin)
+conflicts="$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' \
+  docker.io docker-doc docker-compose docker-compose-v2 podman-docker containerd runc 2>/dev/null \
+  | awk '$1 == "ii" {print $2}' || true)"
+[[ -z "$conflicts" ]] || sudo apt-get remove -y -qq $conflicts
 sudo apt-get install -y -qq \
   build-essential git unzip zsh tmux mosh htop btop jq ripgrep fd-find bat direnv zoxide \
   unattended-upgrades \
