@@ -36,6 +36,13 @@ Options:
   allowing only SSH and mosh, fail2ban for repeated login failures, a few
   kernel network settings, and an automatic 04:00 reboot when a security update
   needs one. It refuses to run if `~/.ssh/authorized_keys` is empty.
+- `--hermes` installs [Hermes Agent](https://hermesagent.com). Then run
+  `hermes setup` on the server to choose a model.
+- `--openclaw` installs [OpenClaw](https://openclaw.ai). Then run
+  `openclaw onboard` on the server; it can use the server's Claude Code login.
+
+Both agents can run commands as your user. Re-running the bootstrap does not
+upgrade them: use `hermes update` and `openclaw update`.
 
 ## Keep it up to date
 

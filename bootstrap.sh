@@ -4,6 +4,8 @@
 #   ./bootstrap.sh               packages, dev tools, shell, config links
 #   ./bootstrap.sh --tailscale   also install Tailscale
 #   ./bootstrap.sh --harden      also key-only SSH and a firewall (only on boxes you own)
+#   ./bootstrap.sh --hermes      also install Hermes Agent
+#   ./bootstrap.sh --openclaw    also install OpenClaw
 #
 # Git identity comes from GIT_NAME and GIT_EMAIL on the first run.
 set -euo pipefail
@@ -11,10 +13,14 @@ set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TAILSCALE=false
 HARDEN=false
+HERMES=false
+OPENCLAW=false
 for arg in "$@"; do
   case "$arg" in
     --tailscale) TAILSCALE=true ;;
     --harden) HARDEN=true ;;
+    --hermes) HERMES=true ;;
+    --openclaw) OPENCLAW=true ;;
     *) echo "Unknown option: $arg" >&2; exit 1 ;;
   esac
 done
@@ -200,6 +206,22 @@ if $TAILSCALE; then
   done
   echo "$status"
   echo "  When signed in, pair a phone with: rex server tailscale pair"
+fi
+
+if $HERMES; then
+  step "Hermes Agent"
+  # The skipped driver controls a desktop, which a server does not have
+  [[ -x "$HOME/.local/bin/hermes" ]] || curl -fsSL https://hermesagent.com/install.sh \
+    | bash -s -- --non-interactive --skip-computer-use
+  echo "  Set it up with: hermes setup. Update it with: hermes update"
+fi
+
+if $OPENCLAW; then
+  step "OpenClaw"
+  # This installer brings its own Node, so `mise upgrade` cannot break the background service
+  [[ -x "$HOME/.openclaw/bin/openclaw" ]] || curl -fsSL https://openclaw.ai/install-cli.sh | bash -s -- --no-onboard
+  ln -sfn "$HOME/.openclaw/bin/openclaw" "$HOME/.local/bin/openclaw"
+  echo "  Set it up with: openclaw onboard. Update it with: openclaw update"
 fi
 
 step "Done. Log out and back in to start zsh and use docker without sudo."
