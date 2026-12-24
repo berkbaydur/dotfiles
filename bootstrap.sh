@@ -115,6 +115,14 @@ mise upgrade -y
 step "Claude Code"
 [[ -x "$HOME/.local/bin/claude" ]] || curl -fsSL https://claude.ai/install.sh | bash
 
+step "NordPass CLI"
+# No apt package exists; the installer checks a signed manifest, and np updates itself
+if [[ -x "$HOME/.local/bin/np" ]]; then
+  "$HOME/.local/bin/np" update || true
+else
+  curl -fsSL https://downloads.npass.app/cli/install.sh | bash
+fi
+
 step "Rex server (reached over SSH, no extra ports)"
 # Without linger, logging out ends the user's systemd services and every Rex session
 sudo loginctl enable-linger "$USER"

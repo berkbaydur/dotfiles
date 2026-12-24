@@ -44,6 +44,12 @@ Options:
 Both agents can run commands as your user. Re-running the bootstrap does not
 upgrade them: use `hermes update` and `openclaw update`.
 
+## NordPass CLI
+
+The bootstrap installs the [NordPass CLI](https://nordpass.com/blog/command-line-interface-feature/)
+as `np`. Run `np signin` once, then `np unlock` to use the vault. It needs a
+NordPass master password; SSO-only accounts cannot use it.
+
 ## Keep it up to date
 
 Security updates install themselves daily (`unattended-upgrades`). For
