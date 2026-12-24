@@ -47,7 +47,7 @@ upgrade them: use `hermes update` and `openclaw update`.
 ## NordPass CLI
 
 The bootstrap installs the [NordPass CLI](https://nordpass.com/blog/command-line-interface-feature/)
-as `np`. Run `np signin` once, then `np unlock` to use the vault. It needs a
+as `np`. Run `np signin` once, then `np-unlock`, which asks for the master password the first time and remembers it. It needs a
 NordPass master password; SSO-only accounts cannot use it.
 
 ## Keep it up to date
@@ -74,4 +74,5 @@ A real file already at a target path is moved to `<name>.bak` before linking.
 
 - `~/.gitconfig.user`: git name and email, written on the first run from `GIT_NAME` and `GIT_EMAIL`
 - `~/.s3cfg` and `~/.aws/credentials`: storage keys for `s3cmd` and `aws`
+- `~/.config/nordpass/master`: NordPass master password, saved by `np-unlock`. Use a separate NordPass account that holds only the logins agents need
 - `~/.zshrc.local`: anything else only this machine needs

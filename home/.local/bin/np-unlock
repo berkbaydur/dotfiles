@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Unlock the NordPass vault. The first run asks for the master password and saves it
+# for this user only, so later runs (and agents) need no person.
+set -euo pipefail
+
+NP="$HOME/.local/bin/np"
+FILE="$HOME/.config/nordpass/master"
+
+if [[ -s "$FILE" ]]; then
+  "$NP" unlock --password-stdin < "$FILE" >/dev/null
+  echo "NordPass unlocked"
+  exit
+fi
+
+if [[ ! -t 0 ]]; then
+  echo "No saved master password. Ask the person to run np-unlock in a terminal on this machine." >&2
+  exit 1
+fi
+
+read -rsp "NordPass master password (hidden): " password
+echo
+"$NP" lock >/dev/null 2>&1 || true # so the unlock below really checks the password
+if ! printf '%s' "$password" | "$NP" unlock --password-stdin >/dev/null; then
+  echo "NordPass did not accept it. Nothing saved." >&2
+  exit 1
+fi
+mkdir -p "$(dirname "$FILE")"
+(umask 077; printf '%s' "$password" > "$FILE")
+echo "NordPass unlocked, master password saved in $FILE"

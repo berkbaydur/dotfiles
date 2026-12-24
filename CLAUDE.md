@@ -35,7 +35,7 @@ Each one prints a link or code that the person approves in a browser. An agent c
 - **GitHub**: device code from `provision.sh`. If the org uses SSO, the new key may need authorizing at github.com/settings/keys.
 - **Tailscale**: link from `sudo tailscale up`. Afterwards disable key expiry for the server in the admin console.
 - **Rex on the tailnet**: link from `rex server tailscale login`, then `rex server tailscale pair` for the QR code. Needs MagicDNS and HTTPS on the tailnet.
-- **NordPass**: `np signin` opens a browser sign-in, then `np unlock` asks for the master password. Only these two need a person; agents may use every `np` command freely once the vault is unlocked. It locks again after 15 idle minutes.
+- **NordPass**: a person runs `np signin` (browser), then `np-unlock` once in a terminal, which saves the master password in `~/.config/nordpass/master`. After that, agents may run `np-unlock` and use every `np` command freely. Never print, log or copy that file or any password, and never ask for the master password in chat. The vault locks again after 15 idle minutes.
 - **Claude Code**: run `claude` inside tmux on the server, send the URL, then type the returned code with `tmux send-keys`.
 
 ## Testing a change
